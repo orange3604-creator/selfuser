@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>마음 사용설명서 · 나를 알아가는 심리테스트</title>
+<style>
+  :root {
+    --bg: #FBF3F5;
+    --bg-2: #F5E4E9;
+    --card: #FFFFFF;
+    --ink: #4A3B40;
+    --ink-soft: #98858C;
+    --line: #EEDDE3;
+    --coral: #D48A9E;
+    --coral-dark: #B76A80;
+    --amber: #CE9AA9;
+    --rose: #C08196;
+    --shadow: 0 20px 48px -24px rgba(140, 80, 100, 0.30);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    background: radial-gradient(120% 120% at 50% 0%, var(--bg-2) 0%, var(--bg) 55%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    line-height: 1.6;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 은은한 배경 블롭 (단조롭게) */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: .38;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob.b1 { width: 300px; height: 300px; background: #EFC4D2; top: -110px; right: -90px; }
+  .blob.b2 { width: 240px; height: 240px; background: #F3D0DA; bottom: -90px; left: -80px; }
+  .blob.b3 { display: none; }
+
+  .stage {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    padding: 40px 34px 34px;
+    border: 1px solid rgba(255,255,255,0.7);
+  }
+
+  /* progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--line);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--coral);
+    border-radius: 99px;
+    transition: width .45s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* intro */
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .12em;
+    color: var(--coral-dark);
+    background: #F7E5EB;
+    padding: 6px 14px;
+    border-radius: 99px;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+  .lead {
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin-bottom: 28px;
+  }
+  .lead b { color: var(--ink); font-weight: 600; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #fff;
+    background: var(--coral-dark);
+    padding: 16px 20px;
+    border-radius: 14px;
+    transition: transform .15s ease, box-shadow .2s ease, opacity .2s;
+    box-shadow: 0 12px 24px -14px rgba(183,106,128,.9);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -16px rgba(183,106,128,.95); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    box-shadow: none;
+    font-weight: 500;
+    font-size: 14px;
+    width: auto;
+    padding: 8px 4px;
+  }
+  .btn.ghost:hover { transform: none; color: var(--coral-dark); }
+
+  /* question */
+  .q-count { font-size: 14px; color: var(--coral-dark); font-weight: 600; margin-bottom: 10px; }
+  .q-text { font-size: 22px; line-height: 1.45; letter-spacing: -0.01em; margin-bottom: 26px; }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    text-align: left;
+    background: #FFFDFB;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 17px 18px;
+    font-size: 15.5px;
+    font-family: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color .18s, background .18s, transform .12s;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+  }
+  .option:hover { border-color: var(--coral); background: #FDF5F8; transform: translateY(-1px); }
+  .option .dot {
+    flex: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    margin-top: 1px;
+    transition: border-color .18s, background .18s;
+  }
+  .option:hover .dot { border-color: var(--coral); }
+
+  .nav-row { margin-top: 22px; display: flex; justify-content: flex-start; }
+
+  /* result */
+  .result-emoji { font-size: 46px; margin-bottom: 6px; }
+  .result-tag { font-size: 14px; color: var(--ink-soft); margin-bottom: 4px; }
+  .result-title { font-size: 27px; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .result-sub { font-size: 15.5px; color: var(--coral-dark); font-weight: 600; margin-bottom: 22px; }
+
+  .block { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+  .block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .block h3 {
+    font-size: 13px; letter-spacing: .04em; color: var(--ink-soft);
+    text-transform: none; margin-bottom: 8px; font-weight: 700;
+  }
+  .block p { font-size: 15.5px; }
+  .why-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .why-list li { display: flex; gap: 10px; font-size: 15px; align-items: flex-start; }
+  .why-list li::before { content: "·"; color: var(--coral); font-weight: 900; font-size: 18px; line-height: 1.3; }
+
+  .result-head {
+    text-align: center;
+    padding: 26px 22px;
+    border-radius: 20px;
+    margin-bottom: 26px;
+    color: #fff;
+    box-shadow: 0 16px 34px -18px rgba(140,80,100,.6);
+  }
+
+  /* 솔루션 카드 */
+  .solution { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+  .sol-card {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: #FCF4F7;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .sol-ic {
+    flex: none; font-size: 26px; line-height: 1;
+    width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff;
+    box-shadow: 0 6px 14px -8px rgba(140,80,100,.5);
+  }
+  .sol-card h3 { font-size: 13px; color: var(--coral-dark); margin-bottom: 6px; font-weight: 700; }
+  .sol-card p { font-size: 14.5px; }
+
+  /* 처방 스트립 */
+  .care-strip {
+    margin-top: 22px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--coral);
+    background: #FBF1F5;
+    border-radius: 0 14px 14px 0;
+  }
+  .care-strip h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .care-strip p { font-size: 15px; }
+  .result-head .result-tag { color: rgba(255,255,255,.85); }
+  .result-head .result-sub { color: rgba(255,255,255,.92); margin-bottom: 0; }
+
+  /* 상담 연결 카드 */
+  .counsel {
+    margin-top: 22px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 16px 34px -20px rgba(140,80,100,.7);
+  }
+  .counsel-emoji { font-size: 30px; margin-bottom: 6px; }
+  .counsel h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .counsel p { font-size: 14px; color: rgba(255,255,255,.9); margin-bottom: 16px; }
+  .counsel-btn {
+    display: inline-block;
+    background: #fff;
+    color: var(--coral-dark);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    padding: 13px 26px;
+    border-radius: 12px;
+    transition: transform .15s ease;
+  }
+  .counsel-btn:hover { transform: translateY(-2px); }
+
+  .footer-note { margin-top: 26px; text-align: center; }
+  .credit { text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:16px; }
+
+  .mascot { display: block; margin: 4px auto 22px; width: 96px; height: 96px; animation: bob 6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-6px);} }
+  .result-art { display:block; margin: 4px auto 12px; width: 72px; height: 72px; }
+
+  .fade { animation: fade .4s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px);} to {opacity:1; transform: none;} }
+
+  @media (max-width: 480px) {
+    .card { padding: 30px 22px 26px; border-radius: 22px; }
+    h1 { font-size: 25px; }
+    .q-text { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="stage">
+    <div class="card" id="card"></div>
+    <div class="credit">마음 사용설명서 · 나를 알아가는 5문항 테스트</div>
+  </div>
+
+<script>
+/* ============================================================
+   결과 유형 정의 (A / B / C)
+   ============================================================ */
+const RESULTS = {
+  A: {
+    emoji: "🤝",
+    tag: "당신의 사용설명서",
+    title: "따뜻한 연결자",
+    sub: "관계 속에서 나를 발견하는 사람",
+    color: "#C77E92",
+    desc: "당신은 사람과 사람 사이에서 에너지를 얻고, 누군가에게 마음을 나눌 때 가장 자신다워지는 사람이에요. 인생의 무게중심이 자연스럽게 '관계'로 기울어 있습니다.",
+    why: [
+      "혼자보다 함께일 때 마음이 풀리고, 도움이 되었을 때 가장 뿌듯함을 느껴요.",
+      "결정을 내릴 때도 '주변에 어떤 영향을 줄까'를 먼저 떠올립니다.",
+      "그래서 당신의 고민은 대부분 '사람'에서 시작돼요."
+    ],
+    worry: "남을 먼저 챙기다 정작 내 필요는 목록 맨 뒤로 밀려나기 쉽습니다. 갈등이 무서워 하고 싶은 말을 삼키다 보면, 마음속에 서운함이 조용히 쌓여요.",
+    stress: "혼자 삭이는 건 당신에게 가장 나쁜 방법이에요. 믿는 한 사람에게 마음을 소리 내어 털어놓는 순간 절반은 풀립니다. 대신 나를 소진시키는 관계와는 잠깐 거리를 두고, '혼자여도 괜찮은 나'를 연습해보세요.",
+    work: "사람을 직접 돕고 관계가 중심이 되는 일에서 빛나요. 상담·코칭·교육·HR·고객경험·커뮤니티 운영처럼, 성과 숫자보다 '누구에게 도움이 되는가'가 눈에 보이는 환경이 잘 맞습니다.",
+    care: "이번 주엔 딱 한 번, '내가 원하는 것'을 먼저 말해보세요. 관계를 잘 챙기는 당신에게 필요한 건, 그 목록에 '나'를 한 줄 추가하는 일이에요."
+  },
+  B: {
+    emoji: "🌱",
+    tag: "당신의 사용설명서",
+    title: "단단한 성취가",
+    sub: "해내는 과정에서 나를 확인하는 사람",
+    color: "#B76A80",
+    desc: "당신은 목표를 향해 나아가고 무언가를 이뤄낼 때 살아있음을 느끼는 사람이에요. 성장과 성취가 당신을 지탱하는 중심축입니다.",
+    why: [
+      "할 일을 정리하고 처리했을 때 비로소 마음이 놓입니다.",
+      "결정 앞에서 '이게 나에게 어떤 성장이 될까'를 먼저 계산해요.",
+      "그래서 당신의 고민은 주로 '일'과 '나의 방향'에서 옵니다."
+    ],
+    worry: "성과와 나 자신을 하나로 묶다 보면, 결과가 흔들릴 때 자존감까지 함께 흔들려요. 쉬는 순간에도 죄책감이 따라붙고, 관계는 늘 '나중에'로 미뤄지곤 합니다.",
+    stress: "생각으로 풀려 하지 말고 몸을 움직여 머리를 비우세요. 운동·러닝·정리정돈처럼 몸을 쓰는 활동이 당신에겐 최고의 리셋이에요. 그리고 '아무것도 안 하는 시간'을 죄책감 없이 일정표에 정식으로 넣어두세요.",
+    work: "명확한 목표와 눈에 보이는 성과가 있는 일에서 힘이 나요. 기획·프로젝트 관리·전문직·창업·전략처럼, 스스로 주도해 결과를 만들 수 있는 자율성 높은 환경이 잘 맞습니다.",
+    care: "결과와 당신을 잠깐 떼어놓아 보세요. 아무것도 이루지 않은 오늘의 당신도 충분히 괜찮습니다. 그리고 미뤄둔 사람에게 먼저 안부 한 통을 보내보세요."
+  },
+  C: {
+    emoji: "🧭",
+    tag: "당신의 사용설명서",
+    title: "의미를 찾는 탐험가",
+    sub: "'왜'를 물으며 내 길을 찾는 사람",
+    color: "#9E6F86",
+    desc: "당신은 관계든 일이든 그 안에 담긴 '의미'를 중요하게 여기는 사람이에요. 남들이 정해준 답보다 스스로 납득할 수 있는 방향을 찾고 싶어 합니다.",
+    why: [
+      "혼자만의 시간에 생각을 곱씹어야 마음이 정리돼요.",
+      "요즘 가장 자주 드는 질문이 '내가 진짜 원하는 게 뭘까'입니다.",
+      "그래서 당신의 고민은 '나는 어떤 사람인가'라는 물음에 맞닿아 있어요."
+    ],
+    worry: "모든 것이 의미 있길 바라다 보면, 선택 앞에서 오래 흔들리고 쉽게 지칩니다. 완벽한 답을 찾으려다 지금 당장의 한 걸음을 못 떼기도 해요.",
+    stress: "머릿속 생각을 밖으로 꺼내야 정리돼요. 저널링, 혼자 산책하며 생각 정리하기, 몰입할 수 있는 나만의 시간이 당신을 회복시킵니다. 답을 찾으려 애쓰기보다 '지금 떠오르는 것'을 그냥 적어보세요.",
+    work: "'왜'를 탐구하고 새로운 걸 만들어내는 일에서 오래 몰입해요. 콘텐츠·기획·연구·디자인·브랜딩·글쓰기처럼, 의미와 자율이 보장되는 환경이 잘 맞습니다.",
+    care: "완벽한 정답 대신 '지금의 방향'을 정해보세요. 방향은 걷다 보면 얼마든지 바꿀 수 있어요. 오늘은 작은 것 하나만 마음 가는 쪽으로 선택해보는 겁니다."
+  }
+};
+
+/* ============================================================
+   질문 5개 · 선택지 3개씩 (각 선택지 → A/B/C 점수)
+   ============================================================ */
+const QUESTIONS = [
+  {
+    q: "약속 없는 주말, 가장 나다운 선택은?",
+    options: [
+      { t: "가까운 사람에게 먼저 연락해 만난다", s: "A" },
+      { t: "미뤄둔 일이나 배우고 싶던 걸 한다", s: "B" },
+      { t: "혼자 산책하며 이런저런 생각을 정리한다", s: "C" }
+    ]
+  },
+  {
+    q: "요즘 가장 자주 드는 고민은?",
+    options: [
+      { t: "“이 관계, 이대로 괜찮은 걸까?”", s: "A" },
+      { t: "“나 지금 잘 하고 있는 게 맞나?”", s: "B" },
+      { t: "“내가 진짜 원하는 게 뭘까?”", s: "C" }
+    ]
+  },
+  {
+    q: "스트레스를 받을 때 나는?",
+    options: [
+      { t: "사람들과 있으면 풀린다, 혼자면 더 힘들다", s: "A" },
+      { t: "할 일을 처리하고 정리하면 마음이 놓인다", s: "B" },
+      { t: "혼자만의 시간에 생각을 곱씹어야 정리된다", s: "C" }
+    ]
+  },
+  {
+    q: "나를 가장 뿌듯하게 하는 순간은?",
+    options: [
+      { t: "누군가에게 도움이 되었을 때", s: "A" },
+      { t: "목표한 것을 해냈을 때", s: "B" },
+      { t: "나에 대해 새로운 걸 깨달았을 때", s: "C" }
+    ]
+  },
+  {
+    q: "중요한 결정을 내릴 때 가장 먼저 떠오르는 질문은?",
+    options: [
+      { t: "“이게 주변 사람들에게 어떤 영향을 줄까?”", s: "A" },
+      { t: "“이게 나에게 어떤 성장이 될까?”", s: "B" },
+      { t: "“이게 내 마음이 정말 원하는 방향일까?”", s: "C" }
+    ]
+  }
+];
+
+/* ============================================================
+   상태 & 렌더링
+   ============================================================ */
+const card = document.getElementById("card");
+let current = 0;
+let answers = []; // 각 문항의 선택 (A/B/C)
+
+/* ★ 상담 예약 링크: 아래 "#" 를 본인 예약 링크(카카오 채널/네이버 예약/Calendly 등)로 바꾸세요 */
+const BOOKING_URL = "#";
+
+/* 3D 글로시 하트 마스코트 */
+const MASCOT = `
+<svg class="mascot" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="mHeart" cx="38%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#F9C2D2"/>
+      <stop offset="52%" stop-color="#E68CA6"/>
+      <stop offset="100%" stop-color="#C36A85"/>
+    </radialGradient>
+    <linearGradient id="mGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="30" ry="6.5" fill="#C97D95" opacity=".22"/>
+  <path d="M60 100 C28 78 12 60 12 40 C12 25 24 16 37 16 C47 16 55 22 60 33 C65 22 73 16 83 16 C96 16 108 25 108 40 C108 60 92 78 60 100 Z" fill="url(#mHeart)"/>
+  <path d="M37 22 C27 22 18 29 17 40 C24 30 40 27 49 33 C46 26 42 22 37 22 Z" fill="url(#mGloss)"/>
+  <ellipse cx="44" cy="40" rx="9" ry="6" fill="#fff" opacity=".5" transform="rotate(-28 44 40)"/>
+</svg>`;
+
+/* 결과별 3D 글로시 아이콘 (흰색 입체) */
+function glossy(id, symbol) {
+  return `<svg class="result-art" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="${id}" cx="36%" cy="30%" r="80%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="65%" stop-color="#FBEFF3"/>
+        <stop offset="100%" stop-color="#EAD3DC"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="36" cy="65" rx="20" ry="4" fill="#000" opacity=".12"/>
+    ${symbol.replace(/__G__/g, `url(#${id})`)}
+    <ellipse cx="27" cy="22" rx="8" ry="5" fill="#fff" opacity=".75" transform="rotate(-25 27 22)"/>
+  </svg>`;
+}
+const ART = {
+  A: glossy("gA", `<path d="M36 60 C18 47 8 38 8 26 C8 18 14 12 22 12 C28 12 33 15 36 21 C39 15 44 12 50 12 C58 12 64 18 64 26 C64 38 54 47 36 60 Z" fill="__G__"/>`),
+  B: glossy("gB", `<rect x="33" y="30" width="6" height="30" rx="3" fill="__G__"/><path d="M36 40 C24 40 15 33 15 22 C28 22 36 29 36 40 Z" fill="__G__"/><path d="M36 34 C36 23 45 15 58 15 C58 27 49 34 36 34 Z" fill="__G__"/>`),
+  C: glossy("gC", `<path d="M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z" fill="__G__"/>`)
+};
+
+function renderIntro() {
+  card.className = "card fade";
+  card.innerHTML = `
+    ${MASCOT}
+    <div style="text-align:center">
+    <span class="eyebrow">SELF · USER MANUAL</span>
+    </div>
+    <h1 style="text-align:center">마음 사용설명서</h1>
+    <p class="lead">인생은 크게 <b>관계</b>와 <b>일</b>로 나뉘지만,
+      정작 우리는 자기가 어떤 사람인지 잘 모른 채 고민에 부딪히곤 해요.<br><br>
+      5개의 질문에 답하다 보면, 당신이 지금 어디에 마음을 두고 있는지
+      <b>나를 위한 사용설명서</b> 한 장이 만들어집니다.</p>
+    <button class="btn" id="startBtn">시작하기 · 약 1분</button>
+  `;
+  document.getElementById("startBtn").onclick = () => { current = 0; answers = []; renderQuestion(); };
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[current];
+  const pct = Math.round((current) / QUESTIONS.length * 100);
+  card.className = "card fade";
+  card.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-label">${current + 1} / ${QUESTIONS.length}</span>
+    </div>
+    <div class="q-count">Q${current + 1}</div>
+    <div class="q-text">${item.q}</div>
+    <div class="options">
+      ${item.options.map((o, i) => `
+        <button class="option" data-i="${i}">
+          <span class="dot"></span><span>${o.t}</span>
+        </button>`).join("")}
+    </div>
+    <div class="nav-row">
+      ${current > 0 ? '<button class="btn ghost" id="backBtn">← 이전 질문</button>' : ''}
+    </div>
+  `;
+  card.querySelectorAll(".option").forEach(btn => {
+    btn.onclick = () => {
+      answers[current] = item.options[+btn.dataset.i].s;
+      if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+      else { renderResult(); }
+    };
+  });
+  const back = document.getElementById("backBtn");
+  if (back) back.onclick = () => { current--; renderQuestion(); };
+}
+
+/* 채점: A/B/C 개수를 세고 최다 유형 선택.
+   동점일 경우 → 2번 질문(현재 고민)의 답을 우선한다.
+   그 유형이 동점군에 없으면 A→B→C 순으로 첫 번째 선택. */
+function scoreResult() {
+  const count = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => count[a]++);
+  const max = Math.max(count.A, count.B, count.C);
+  const tied = ["A", "B", "C"].filter(k => count[k] === max);
+  if (tied.length === 1) return tied[0];
+  const worryPick = answers[1]; // Q2 = 현재 고민
+  if (tied.includes(worryPick)) return worryPick;
+  return tied[0];
+}
+
+function renderResult() {
+  const key = scoreResult();
+  const r = RESULTS[key];
+  const count = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => count[a]++);
+  card.className = "card fade";
+  card.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      <span class="progress-label">완료</span>
+    </div>
+    <div class="result-head" style="background:${r.color}">
+      ${ART[key]}
+      <div class="result-tag">${r.tag}</div>
+      <div class="result-title" style="color:#fff">${r.title}</div>
+      <div class="result-sub">${r.sub}</div>
+    </div>
+
+    <div class="block">
+      <h3>당신은 이런 사람이에요</h3>
+      <p>${r.desc}</p>
+    </div>
+
+    <div class="block">
+      <h3>왜 이 결과가 나왔을까요</h3>
+      <ul class="why-list">${r.why.map(w => `<li>${w}</li>`).join("")}</ul>
+    </div>
+
+    <div class="block">
+      <h3>고민이 자라나는 지점</h3>
+      <p>${r.worry}</p>
+    </div>
+
+    <div class="solution">
+      <div class="sol-card">
+        <div class="sol-ic">🧘</div>
+        <div>
+          <h3>이렇게 스트레스를 풀어요</h3>
+          <p>${r.stress}</p>
+        </div>
+      </div>
+      <div class="sol-card">
+        <div class="sol-ic">💼</div>
+        <div>
+          <h3>이런 일이 잘 맞아요</h3>
+          <p>${r.work}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="care-strip" style="border-color:${r.color}">
+      <h3 style="color:${r.color}">오늘의 처방 한 줄</h3>
+      <p>${r.care}</p>
+    </div>
+
+    <div class="counsel" style="background:${r.color}">
+      <div class="counsel-emoji">💬</div>
+      <h3>혼자 풀기 어렵다면</h3>
+      <p>당신의 고민을 잘 아는 지금, 전문가와 이야기 나눠보는 것도 좋은 선택이에요.</p>
+      <a class="counsel-btn" href="${BOOKING_URL}" target="_blank" rel="noopener">전문가 상담 예약하기</a>
+    </div>
+
+    <div class="footer-note">
+      <button class="btn" id="againBtn">다시 해보기</button>
+    </div>
+  `;
+  document.getElementById("againBtn").onclick = renderIntro;
+}
+
+renderIntro();
+</script>
+</body>
+</html>
